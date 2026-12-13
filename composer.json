@@ -15,6 +15,6 @@
     "technas/pay": "^0.4"
   },
   "autoload": { "psr-4": { "Technas\\": "src/" } },
-  "scripts": { "test": "php tests/run.php" },
+  "scripts": { "test": ["php tests/run.php", "php tests/agents.php"] },
   "minimum-stability": "stable"
 }

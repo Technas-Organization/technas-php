@@ -1,0 +1,17 @@
+# technas/technas (PHP)
+
+> SDK côté serveur de Technas, paquet complet : un client, un secret (`TECHNAS_SECRET`), deux produits. `pay` encaisse du mobile money en Afrique et des paiements par carte, rembourse et recharge le solde ; `accounts` retrouve ou crée les comptes des utilisateurs, vérifie leurs jetons et gère leurs rôles. Les parcours WhatsApp, l'IA et la voix ne sont pas dans ce paquet (SDK Node et Python).
+
+Agents de code : lisez d'abord AGENTS.md, puis celui de chaque produit (`vendor/technas/pay/AGENTS.md`, `vendor/technas/accounts/AGENTS.md`).
+
+Installer : les trois lignes `composer config repositories.…` du README, puis `composer require technas/technas:^0.1`. `tps_test_…` pour le bac à sable, `tps_live_…` pour la production. Côté serveur seulement.
+
+Paiements : `$t->pay->payments->create(['amount' => 5000, 'reference' => 'commande-42', 'customer' => ['email' => …, 'name' => …], 'returnUrl' => …])` rend `$payment->checkoutUrl` ; la commande n'est payée que sur l'avis signé `payment.completed` (`$t->pay->webhooks->handle($rawBody, $signature, new WebhookHandlers(onCompleted: …))`, `$t->pay->webhooks->verify($rawBody, $signature)`) ; `$t->pay->payments->get($id)`, `$t->pay->payments->getByReference($reference)`, `$t->pay->payments->list(limit: 20)`, `$t->pay->payments->cancel($id)`, `$t->pay->payments->refund($id, amount: ?)`, `$t->pay->refunds->get($id)`, `$t->pay->balance->get()`, `$t->pay->balance->topUp(20000, 'XOF')` ; le reste par `$t->pay->client`.
+
+Comptes : `$t->accounts->users->resolve(phone: '+22890123456', proof: 'verified')`, `$t->accounts->tokens->verify($token)`, `$t->accounts->users->get($id)`, `$t->accounts->users->list(search: …)`, `$t->accounts->users->setRoles($id, $roles)`, `$t->accounts->users->disable($id)`, `$t->accounts->users->enable($id)`, `$t->accounts->users->revokeSessions($id)`, `$t->accounts->roles->declare($roles)`, `$t->accounts->roles->list()`, `$t->accounts->config()`.
+
+Pas dans ce paquet : parcours WhatsApp, IA, voix (SDK Node ou Python). Dans aucun SDK : les appels téléphoniques.
+
+- [AGENTS.md](AGENTS.md) : règles pour un agent de code, recettes par besoin
+- [README.md](README.md) : guide (anglais) ; [README.fr.md](README.fr.md) : guide (français)
+- [src/Technas.php](src/Technas.php), [src/Pay.php](src/Pay.php), [src/Pay/](src/Pay) : le client complet
